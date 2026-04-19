@@ -12,6 +12,12 @@ const DEFAULT_MAX_REUSES = 3
 const MAX_DIMENSION = 1024
 const JPEG_QUALITY = 0.85
 
+export const WARDROBE_CATEGORIES = ['clothes', 'shoes', 'accessories']
+const DEFAULT_CATEGORY = 'clothes'
+
+const normalizeCategory = (c) =>
+  WARDROBE_CATEGORIES.includes(c) ? c : DEFAULT_CATEGORY
+
 // Kept for consumers (e.g. profile photos in Step 1) that still use data URLs.
 export async function dataUrlToFile(dataUrl, filename, fallbackType = 'image/jpeg') {
   const res = await fetch(dataUrl)
@@ -52,7 +58,7 @@ async function getAllForUser(username) {
     const store = tx(db, 'readonly')
     const rows = await promisify(store.index(USERNAME_INDEX).getAll(username))
     rows.sort((a, b) => (a.uploadedAt || 0) - (b.uploadedAt || 0))
-    return rows
+    return rows.map(r => ({ ...r, category: normalizeCategory(r.category) }))
   } finally {
     db.close()
   }
@@ -169,6 +175,7 @@ async function migrateLegacy(username) {
           mimeType: item.mimeType || blob.type || 'image/jpeg',
           uploadedAt: item.uploadedAt || Date.now(),
           usageCount: item.usageCount || 0,
+          category: DEFAULT_CATEGORY,
         }
       })
     )
@@ -252,8 +259,9 @@ export function useWardrobe(username) {
   useEffect(() => () => revokeAll(), [revokeAll])
 
   const addFiles = useCallback(
-    async (files) => {
+    async (files, category = DEFAULT_CATEGORY) => {
       if (!username) return []
+      const cat = normalizeCategory(category)
       try {
         const compressed = await Promise.all(
           Array.from(files).map(async (file) => {
@@ -266,6 +274,7 @@ export function useWardrobe(username) {
               mimeType,
               uploadedAt: Date.now(),
               usageCount: 0,
+              category: cat,
             }
           })
         )

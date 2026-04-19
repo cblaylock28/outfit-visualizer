@@ -16,20 +16,25 @@ import base64
 import json
 import os
 import re
-from typing import Any, Dict, List
+import time
+from typing import Any, Callable, Dict, List
 
 from google import genai
+from google.genai import errors as genai_errors
 from google.genai import types
 
 # ---------------------------------------------------------------------------
 # Configuration
 # ---------------------------------------------------------------------------
 
-ANALYSIS_MODEL: str = os.getenv("GEMINI_ANALYSIS_MODEL", "gemini-2.5-pro")
+ANALYSIS_MODEL: str = os.getenv("GEMINI_ANALYSIS_MODEL", "gemini-2.5-flash")
 IMAGE_GEN_MODEL: str = os.getenv(
     "GEMINI_IMAGE_MODEL", "gemini-3.1-flash-image-preview"
 )
 NUM_OUTFITS: int = int(os.getenv("NUM_OUTFITS", "3"))  # default: 3 outfits
+
+RETRY_ATTEMPTS: int = int(os.getenv("GEMINI_RETRY_ATTEMPTS", "3"))
+RETRY_BASE_DELAY: float = float(os.getenv("GEMINI_RETRY_BASE_DELAY", "1.5"))
 
 
 def _client() -> genai.Client:
@@ -39,22 +44,49 @@ def _client() -> genai.Client:
     return genai.Client(api_key=api_key)
 
 
+def _call_with_retry(fn: Callable, *args, **kwargs):
+    """Retry a Gemini SDK call on transient 5xx / ServerError.
+
+    Gemini's `gemini-2.5-*` text models frequently return 503 UNAVAILABLE
+    under load. A short exponential backoff usually clears it.
+    """
+    last_exc: Exception | None = None
+    for attempt in range(RETRY_ATTEMPTS):
+        try:
+            return fn(*args, **kwargs)
+        except genai_errors.ServerError as exc:
+            last_exc = exc
+            if attempt == RETRY_ATTEMPTS - 1:
+                break
+            time.sleep(RETRY_BASE_DELAY * (2 ** attempt))
+    assert last_exc is not None
+    raise last_exc
+
+
 # ---------------------------------------------------------------------------
 # Step 1: Analyze clothing items
 # ---------------------------------------------------------------------------
 
 def _analyze_garments_sync(client: genai.Client, clothing_items: List[Dict]) -> str:
     """Send all clothing images to Gemini and get structured descriptions."""
+    category_lines = "\n".join(
+        f"  Item {i + 1}: {it.get('category', 'clothes').upper()}"
+        for i, it in enumerate(clothing_items)
+    )
     parts: List[types.Part] = [
         types.Part.from_text(
             text=(
-                f"You are a professional fashion analyst. I'm uploading {len(clothing_items)} clothing item images. "
+                f"You are a professional fashion analyst. I'm uploading {len(clothing_items)} item images. "
+                "Each item has a wardrobe bucket — use it to focus your analysis "
+                "(CLOTHES = garments, SHOES = footwear, ACCESSORIES = bags/hats/jewellery/belts/etc.):\n"
+                f"{category_lines}\n\n"
                 "For EACH item, provide a concise description covering:\n"
                 "  - Item number (1, 2, 3, …)\n"
-                "  - Category (e.g. t-shirt, jeans, blazer, dress, sneakers)\n"
+                "  - Bucket (CLOTHES / SHOES / ACCESSORIES)\n"
+                "  - Type (e.g. t-shirt, jeans, blazer, sneakers, baseball cap, tote)\n"
                 "  - Primary color(s)\n"
                 "  - Pattern / texture (solid, striped, floral, denim, etc.)\n"
-                "  - Fit (slim, regular, oversized, fitted)\n"
+                "  - Fit or size notes (slim, oversized, chunky, delicate…)\n"
                 "  - Formality (casual / smart-casual / business / formal)\n\n"
                 "Be specific and concise. Use a numbered list."
             )
@@ -66,7 +98,8 @@ def _analyze_garments_sync(client: genai.Client, clothing_items: List[Dict]) -> 
             types.Part.from_bytes(data=item["data"], mime_type=item["content_type"])
         )
 
-    response = client.models.generate_content(
+    response = _call_with_retry(
+        client.models.generate_content,
         model=ANALYSIS_MODEL,
         contents=parts,
     )
@@ -124,7 +157,8 @@ Return ONLY a valid JSON array (no markdown fences, no extra text) with exactly 
         types.Part.from_text(text=prompt),
     ]
 
-    response = client.models.generate_content(
+    response = _call_with_retry(
+        client.models.generate_content,
         model=ANALYSIS_MODEL,
         contents=parts,
     )
@@ -166,7 +200,8 @@ def _generate_single_image_sync(
     )
 
     try:
-        response = client.models.generate_content(
+        response = _call_with_retry(
+            client.models.generate_content,
             model=IMAGE_GEN_MODEL,
             contents=[
                 types.Part.from_bytes(data=person_image_data, mime_type=person_content_type),

@@ -58,7 +58,7 @@ export default function App() {
     ;(async () => {
       try {
         const w = wardrobeRef.current
-        const saved = await w.addFiles(guests.map(g => g.file))
+        const saved = await w.addFiles(guests.map(g => g.file), 'clothes')
         if (!saved.length) return
 
         const prepared = saved.map(item => ({
@@ -67,6 +67,7 @@ export default function App() {
           name: item.name,
           preview: item.objectUrl,
           usageCount: item.usageCount,
+          category: item.category || 'clothes',
           file: new File([item.blob], item.name, { type: item.mimeType || 'image/jpeg' }),
         }))
 
@@ -97,6 +98,8 @@ export default function App() {
       const form = new FormData()
       form.append('person_image', personImage.file)
       clothingItems.forEach(item => form.append('clothing_images', item.file))
+      const categories = clothingItems.map(i => i.category || 'clothes').join(',')
+      if (categories) form.append('clothing_categories', categories)
       if (catalogItems.length > 0) {
         form.append('catalog_item_ids', catalogItems.map(i => i.product_id).join(','))
       }

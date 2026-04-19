@@ -19,6 +19,8 @@ ALLOWED_MIME_TYPES = {
     "image/webp",
 }
 
+ALLOWED_CATEGORIES = {"clothes", "shoes", "accessories"}
+
 
 def _validate_image(file: UploadFile, data: bytes, label: str) -> None:
     """Raise HTTPException if the file fails type or size checks."""
@@ -41,6 +43,7 @@ def _validate_image(file: UploadFile, data: bytes, label: str) -> None:
 async def generate_outfits(
     person_image: UploadFile = File(..., description="Full-body photo of the user"),
     clothing_images: List[UploadFile] = File(default=[], description="Uploaded clothing item images"),
+    clothing_categories: Optional[str] = Form(default="", description="Comma-separated categories parallel to clothing_images"),
     catalog_item_ids: Optional[str] = Form(default="", description="Comma-separated catalog product IDs"),
     style: str = Form(..., description="Style preset, e.g. casual / streetwear / formal"),
     weather: str = Form(..., description="Weather condition, e.g. cold / mild / hot / rainy"),
@@ -78,16 +81,23 @@ async def generate_outfits(
     _validate_image(person_image, person_data, "Person image")
     person_content_type = (person_image.content_type or "image/jpeg").split(";")[0].strip()
 
+    # --- parse parallel category list (same order as clothing_images) ---
+    raw_cats = [c.strip().lower() for c in (clothing_categories or "").split(",") if c.strip()]
+
     # --- read & validate uploaded clothing images ---
     clothing_items = []
-    for cf in clothing_images:
+    for idx, cf in enumerate(clothing_images):
         data = await cf.read()
         _validate_image(cf, data, f"Clothing image '{cf.filename}'")
         content_type = (cf.content_type or "image/jpeg").split(";")[0].strip()
+        cat = raw_cats[idx] if idx < len(raw_cats) else "clothes"
+        if cat not in ALLOWED_CATEGORIES:
+            cat = "clothes"
         clothing_items.append({
             "filename": cf.filename or "unknown",
             "content_type": content_type,
             "data": data,
+            "category": cat,
         })
 
     # --- resolve catalog items from disk ---
@@ -104,6 +114,7 @@ async def generate_outfits(
                 "content_type": "image/jpeg",
                 "data": fh.read(),
                 "name": item.get("name", ""),
+                "category": (item.get("category") or "clothes").lower(),
             })
 
     constraints = {

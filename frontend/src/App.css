@@ -303,6 +303,58 @@
   flex-wrap: wrap;
 }
 
+.category-pills {
+  display: inline-flex;
+  gap: .4rem;
+  flex-wrap: wrap;
+  margin: 0 .75rem;
+}
+
+.category-pill {
+  appearance: none;
+  border: 1px solid rgba(26, 43, 74, .15);
+  background: rgba(255, 255, 255, .6);
+  color: var(--navy);
+  font-family: inherit;
+  font-size: .72rem;
+  font-weight: 700;
+  letter-spacing: .5px;
+  padding: .35rem .85rem;
+  border-radius: 999px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  transition: background var(--transition), border-color var(--transition), color var(--transition);
+}
+
+.category-pill:hover { border-color: var(--brand); }
+
+.category-pill.active {
+  background: var(--navy);
+  border-color: var(--navy);
+  color: #fff;
+}
+
+.category-pill-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 .35rem;
+  border-radius: 999px;
+  background: rgba(26, 43, 74, .12);
+  color: var(--navy);
+  font-size: .65rem;
+  font-weight: 700;
+}
+
+.category-pill.active .category-pill-count {
+  background: rgba(255, 255, 255, .25);
+  color: #fff;
+}
+
 .max-reuses-label {
   display: inline-flex;
   align-items: center;

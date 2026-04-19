@@ -6,6 +6,12 @@ const wardrobeItemToFile = (item) =>
 
 const MAX_ITEMS = 15
 
+const CATEGORIES = [
+  { id: 'clothes',     label: 'CLOTHES' },
+  { id: 'shoes',       label: 'SHOES' },
+  { id: 'accessories', label: 'ACCESSORIES' },
+]
+
 export default function Step2Closet({
   clothingItems,
   setClothingItems,
@@ -21,6 +27,7 @@ export default function Step2Closet({
   const [dragging, setDragging] = useState(false)
   const [warning, setWarning]   = useState('')
   const [tab, setTab]           = useState(0)
+  const [activeCategory, setActiveCategory] = useState('clothes')
 
   const isLoggedIn = Boolean(user)
   const TABS = [isLoggedIn ? 'Wardrobe & uploads' : 'My Uploads', 'Browse Catalog']
@@ -65,7 +72,7 @@ export default function Step2Closet({
     }
 
     try {
-      const saved = await wardrobe.addFiles(accepted)
+      const saved = await wardrobe.addFiles(accepted, activeCategory)
       if (!saved.length) return
 
       const prepared = saved.map(item => ({
@@ -74,6 +81,7 @@ export default function Step2Closet({
         name: item.name,
         preview: item.objectUrl,
         usageCount: item.usageCount,
+        category: item.category || 'clothes',
         file: wardrobeItemToFile(item),
       }))
       setClothingItems(prev => [...prev, ...prepared])
@@ -128,6 +136,7 @@ export default function Step2Closet({
         name: wardrobeItem.name,
         preview: wardrobeItem.objectUrl,
         usageCount: wardrobeItem.usageCount,
+        category: wardrobeItem.category || 'clothes',
         file: wardrobeItemToFile(wardrobeItem),
       },
     ])
@@ -144,7 +153,9 @@ export default function Step2Closet({
   const selectAllWardrobe = async () => {
     const maxReuses = wardrobe?.maxReuses ?? Infinity
     const available = wardrobe.items.filter(item =>
-      !selectedWardrobeIds.has(item.id) && (item.usageCount || 0) < maxReuses
+      (item.category || 'clothes') === activeCategory &&
+      !selectedWardrobeIds.has(item.id) &&
+      (item.usageCount || 0) < maxReuses
     )
     const slots = Math.max(0, maxRemaining)
     const toAdd = available.slice(0, slots)
@@ -161,6 +172,7 @@ export default function Step2Closet({
       name: item.name,
       preview: item.objectUrl,
       usageCount: item.usageCount,
+      category: item.category || 'clothes',
       file: wardrobeItemToFile(item),
     }))
     setClothingItems(prev => [...prev, ...prepared])
@@ -302,6 +314,25 @@ export default function Step2Closet({
                   </span>
                 </div>
 
+                <div className="category-pills" role="tablist" aria-label="Wardrobe category">
+                  {CATEGORIES.map(c => {
+                    const count = wardrobe.items.filter(i => (i.category || 'clothes') === c.id).length
+                    return (
+                      <button
+                        key={c.id}
+                        type="button"
+                        role="tab"
+                        aria-selected={activeCategory === c.id}
+                        className={`category-pill ${activeCategory === c.id ? 'active' : ''}`}
+                        onClick={() => setActiveCategory(c.id)}
+                      >
+                        {c.label}
+                        {count > 0 && <span className="category-pill-count">{count}</span>}
+                      </button>
+                    )
+                  })}
+                </div>
+
                 <div className="wardrobe-cabinet-controls">
                   <label className="max-reuses-label" htmlFor="max-reuses">
                     Max reuses
@@ -340,18 +371,26 @@ export default function Step2Closet({
               </div>
 
               <div className="wardrobe-cabinet-body">
-                {wardrobe.items.length === 0 ? (
-                  <p className="wardrobe-empty">
-                    Your wardrobe is empty — add a few clothing images above and they will save here for next time.
-                  </p>
-                ) : (
+                {(() => {
+                  const visibleItems = wardrobe.items.filter(
+                    i => (i.category || 'clothes') === activeCategory
+                  )
+                  const activeLabel = CATEGORIES.find(c => c.id === activeCategory)?.label || ''
+                  if (visibleItems.length === 0) {
+                    return (
+                      <p className="wardrobe-empty">
+                        No {activeLabel.toLowerCase()} yet — add some above and they'll save here for next time.
+                      </p>
+                    )
+                  }
+                  return (
                   <>
                     <p className="wardrobe-cabinet-hint">
                       Tap an item to add or remove it from {"today's"} outfit.
                       {' '}Once something hits {wardrobe.maxReuses} use{wardrobe.maxReuses === 1 ? '' : 's'}, it locks until you reset.
                     </p>
-                    <div className="preview-grid wardrobe-grid" aria-label={`${wardrobe.items.length} wardrobe items`}>
-                      {wardrobe.items.map(item => {
+                    <div className="preview-grid wardrobe-grid" aria-label={`${visibleItems.length} ${activeLabel} items`}>
+                      {visibleItems.map(item => {
                         const usage = item.usageCount || 0
                         const isLocked = usage >= wardrobe.maxReuses
                         const isSelected = selectedWardrobeIds.has(item.id)
@@ -400,7 +439,8 @@ export default function Step2Closet({
                       })}
                     </div>
                   </>
-                )}
+                  )
+                })()}
               </div>
             </div>
           )}

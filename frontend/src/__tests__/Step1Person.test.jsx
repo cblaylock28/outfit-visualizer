@@ -29,15 +29,15 @@ describe('Step1Person', () => {
     expect(screen.getByText(/click or drag your photo here/i)).toBeInTheDocument()
   })
 
-  it('shows preview and remove button after file selected', async () => {
+  it('shows preview and clear button after file selected', async () => {
     render(<Wrapper />)
     const input = document.querySelector('input[type="file"]')
     const file = makeImageFile()
 
     await userEvent.upload(input, file)
 
-    expect(screen.getByRole('img', { name: /your uploaded photo/i })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /remove/i })).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: /your selected photo/i })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /clear selection/i })).toBeInTheDocument()
   })
 
   it('Next button becomes enabled after image upload', async () => {
@@ -60,12 +60,12 @@ describe('Step1Person', () => {
     expect(onNext).toHaveBeenCalledOnce()
   })
 
-  it('removes image and disables Next when Remove clicked', async () => {
+  it('removes image and disables Next when Clear selection clicked', async () => {
     render(<Wrapper />)
     const input = document.querySelector('input[type="file"]')
 
     await userEvent.upload(input, makeImageFile())
-    await userEvent.click(screen.getByRole('button', { name: /remove/i }))
+    await userEvent.click(screen.getByRole('button', { name: /clear selection/i }))
 
     expect(screen.getByRole('button', { name: /next/i })).toBeDisabled()
     expect(screen.getByText(/click or drag your photo here/i)).toBeInTheDocument()

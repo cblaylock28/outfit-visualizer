@@ -85,14 +85,14 @@ describe('Step2Closet', () => {
   it('shows correct item count in drop zone', async () => {
     render(<Wrapper />)
     await userEvent.upload(getUploadFileInput(), [makeImgFile('a.jpg'), makeImgFile('b.jpg')])
-    expect(screen.getByText(/2 \/ 15 items/i)).toBeInTheDocument()
+    expect(screen.getByText(/2 \/ 15/i)).toBeInTheDocument()
   })
 
-  it('clears all items when Clear all clicked', async () => {
+  it('clears all items when Clear selection clicked', async () => {
     render(<Wrapper />)
     await userEvent.upload(getUploadFileInput(), [makeImgFile('a.jpg'), makeImgFile('b.jpg')])
 
-    await userEvent.click(screen.getByRole('button', { name: /clear all/i }))
+    await userEvent.click(screen.getByRole('button', { name: /clear selection/i }))
 
     expect(document.querySelectorAll('.preview-thumb')).toHaveLength(0)
   })

@@ -35,20 +35,28 @@ function makeImageFile(name = 'photo.jpg') {
 // Helper: get the step heading (h2), not stepper label
 const stepHeading = (name) => screen.getByRole('heading', { name, level: 2 })
 
+// Helper: enter the flow by clicking the landing CTA
+async function enterFlow() {
+  await userEvent.click(screen.getByRole('button', { name: /try it now/i }))
+}
+
 describe('App — step navigation', () => {
-  it('renders on step 1 initially', () => {
+  it('renders on step 1 initially', async () => {
     render(<App />)
+    await enterFlow()
     expect(stepHeading('Your Photo')).toBeInTheDocument()
   })
 
   it('cannot advance past step 1 without an image', async () => {
     render(<App />)
+    await enterFlow()
     const nextBtn = screen.getByRole('button', { name: /next/i })
     expect(nextBtn).toBeDisabled()
   })
 
   it('advances to step 2 after uploading person photo', async () => {
     render(<App />)
+    await enterFlow()
     const input = document.querySelector('input[type="file"]')
     await userEvent.upload(input, makeImageFile())
     await userEvent.click(screen.getByRole('button', { name: /next/i }))
@@ -57,6 +65,7 @@ describe('App — step navigation', () => {
 
   it('goes back from step 2 to step 1', async () => {
     render(<App />)
+    await enterFlow()
     const input = document.querySelector('input[type="file"]')
     await userEvent.upload(input, makeImageFile())
     await userEvent.click(screen.getByRole('button', { name: /next/i }))
@@ -67,6 +76,7 @@ describe('App — step navigation', () => {
 
   it('advances to step 3 from step 2', async () => {
     render(<App />)
+    await enterFlow()
 
     // Step 1
     const input1 = document.querySelector('input[type="file"]')
@@ -96,6 +106,7 @@ describe('App — generate flow', () => {
 
   async function navigateToStep3() {
     render(<App />)
+    await enterFlow()
 
     const input1 = document.querySelector('input[type="file"]')
     await userEvent.upload(input1, makeImageFile())
@@ -163,7 +174,8 @@ describe('App — generate flow', () => {
 describe('App — layout', () => {
   it('renders site header with brand name', () => {
     render(<App />)
-    expect(screen.getByText('OutfitAI')).toBeInTheDocument()
+    expect(screen.getByText('Clothy')).toBeInTheDocument()
+    expect(screen.getByText(/^Buddy$/)).toBeInTheDocument()
   })
 
   it('renders privacy footer', () => {
@@ -173,8 +185,9 @@ describe('App — layout', () => {
     expect(footer.textContent).toMatch(/never stored/i)
   })
 
-  it('stepper shows 4 steps', () => {
+  it('stepper shows 4 steps', async () => {
     render(<App />)
+    await enterFlow()
     const nav = screen.getByRole('navigation', { name: /progress/i })
     expect(nav).toBeInTheDocument()
     // Stepper labels are inside the nav

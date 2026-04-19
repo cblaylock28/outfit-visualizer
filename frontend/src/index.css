@@ -2,30 +2,41 @@
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
 :root {
-  --brand:        #7c3aed;
-  --brand-light:  #ede9fe;
-  --brand-dark:   #5b21b6;
-  --accent:       #f59e0b;
+  --navy:         #1a2b4a;
+  --navy-deep:    #13213a;
+  --brand:        #3fc2b1;
+  --brand-light:  #e6f8f5;
+  --brand-dark:   #2fa99a;
+  --accent:       #ffc857;
   --surface:      #ffffff;
-  --surface-2:    #f8f7ff;
-  --border:       #e4e4f0;
-  --text:         #1e1b4b;
-  --text-2:       #6b6b8a;
+  --surface-2:    #f7f9fc;
+  --border:       #e6ebf1;
+  --text:         #1a2b4a;
+  --text-2:       #5a6877;
   --error:        #dc2626;
   --error-bg:     #fef2f2;
   --success:      #16a34a;
-  --radius:       12px;
-  --shadow-sm:    0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.06);
-  --shadow-md:    0 4px 16px rgba(124,58,237,.12);
-  --shadow-lg:    0 8px 32px rgba(124,58,237,.16);
+  --radius:       16px;
+  --shadow-sm:    0 1px 3px rgba(26,43,74,.08), 0 1px 2px rgba(26,43,74,.06);
+  --shadow-md:    0 10px 30px -12px rgba(26,43,74,.18);
+  --shadow-lg:    0 24px 60px -20px rgba(26,43,74,.25);
   --transition:   .2s ease;
   font-family: 'Inter', system-ui, sans-serif;
   color: var(--text);
-  background: var(--surface-2);
+  background: var(--surface);
   line-height: 1.6;
 }
 
-body { min-height: 100vh; }
+body {
+  min-height: 100vh;
+  background-image:
+    linear-gradient(rgba(19, 33, 58, .55), rgba(19, 33, 58, .55)),
+    url('/landingpage_bg.jpg');
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+  background-repeat: no-repeat;
+}
 
 /* ─── Scrollbar ──────────────────────────────────────────────────────── */
 ::-webkit-scrollbar { width: 6px; }

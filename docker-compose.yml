@@ -1,0 +1,10 @@
+services:
+  api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    # Key is injected at runtime from a gitignored file — not baked into the image.
+    env_file:
+      - backend/.env

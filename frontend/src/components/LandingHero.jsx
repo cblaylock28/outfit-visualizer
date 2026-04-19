@@ -1,7 +1,7 @@
 const FEATURES = [
-  'AI-powered outfit matching',
-  'Personalized to your wardrobe',
-  'Works with any clothing style',
+  "Your closet's full. Your excuses are not.",
+  "That shirt you bought in 2019?\nYeah, it still goes hard.",
+  "Dress like you have a stylist.\nPay like you don't.",
 ]
 
 export default function LandingHero({ onStart }) {

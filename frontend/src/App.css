@@ -5,35 +5,45 @@
   min-height: 100vh;
 }
 
-/* White navigation */
+/* Floating glass navigation over the image background */
 .app-header {
-  background: #fff;
-  border-bottom: 1px solid var(--border);
+  background: transparent;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  padding: 14px 1rem 0;
 }
 
 .header-inner {
-  max-width: 1200px;
+  max-width: 1180px;
   margin: 0 auto;
   padding: 0 1.5rem;
-  height: 72px;
+  height: 64px;
   display: flex;
   align-items: center;
   justify-content: space-between;
+  background: rgba(255, 255, 255, .14);
+  border: 1px solid rgba(255, 255, 255, .22);
+  border-radius: 999px;
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  box-shadow: 0 10px 30px -12px rgba(0, 0, 0, .35);
 }
 
 .logo {
   display: inline-flex;
   align-items: baseline;
   gap: .25rem;
-  font-size: 1.35rem;
-  font-weight: 800;
-  color: var(--navy);
-  letter-spacing: -0.3px;
+  font-family: 'Changa One', 'Inter', system-ui, sans-serif;
+  font-size: 1.6rem;
+  font-weight: 400;
+  color: #ffffff;
+  letter-spacing: .5px;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, .45);
   background: none;
   border: none;
   padding: 0;
   cursor: pointer;
-  font-family: inherit;
 }
 
 .logo-accent { color: var(--brand); }
@@ -57,17 +67,18 @@
   align-items: center;
   gap: .55rem;
   padding: .4rem .9rem .4rem .4rem;
-  background: #fff;
-  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, .12);
+  border: 1px solid rgba(255, 255, 255, .25);
   border-radius: 999px;
   cursor: pointer;
   font-family: inherit;
   font-size: .92rem;
   font-weight: 600;
-  color: var(--navy);
-  transition: border-color var(--transition), box-shadow var(--transition);
+  color: #ffffff;
+  transition: border-color var(--transition), box-shadow var(--transition), background var(--transition);
 }
 .user-chip:hover {
+  background: rgba(255, 255, 255, .18);
   border-color: var(--brand);
   box-shadow: 0 4px 14px -6px rgba(63,194,177,.4);
 }
@@ -606,12 +617,13 @@
 }
 
 .landing-hero h1 {
+  font-family: 'Fjalla One', 'Inter', system-ui, sans-serif;
   font-size: 52px;
   line-height: 1.1;
-  font-weight: 800;
+  font-weight: 400;
   color: #ffffff;
   margin: 0 0 28px;
-  letter-spacing: -1px;
+  letter-spacing: 0;
   text-shadow: 0 2px 18px rgba(0, 0, 0, .45);
 }
 
@@ -636,9 +648,12 @@
   gap: 12px;
   padding: 8px 0;
   color: rgba(255, 255, 255, .92);
-  font-size: 16px;
-  font-weight: 500;
+  font-family: 'Fjalla One', 'Inter', system-ui, sans-serif;
+  font-size: 18px;
+  font-weight: 400;
+  letter-spacing: .3px;
   text-shadow: 0 1px 8px rgba(0, 0, 0, .4);
+  white-space: pre-line;
 }
 
 .check-icon {

@@ -178,13 +178,6 @@ describe('App — layout', () => {
     expect(screen.getByText(/^Buddy$/)).toBeInTheDocument()
   })
 
-  it('renders privacy footer', () => {
-    render(<App />)
-    // Footer text is split across elements; check the footer element contains the phrase
-    const footer = document.querySelector('.app-footer')
-    expect(footer.textContent).toMatch(/never stored/i)
-  })
-
   it('stepper shows 4 steps', async () => {
     render(<App />)
     await enterFlow()

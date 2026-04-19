@@ -273,13 +273,6 @@ export default function App() {
         )}
       </main>
 
-      <footer className="app-footer">
-        <p>
-          Photos are processed in-memory and never stored on our server. &nbsp;
-          <strong>Your wardrobe is kept privately in this browser.</strong>
-        </p>
-      </footer>
-
       {authOpen && (
         <AuthModal
           onClose={() => setAuthOpen(false)}

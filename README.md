@@ -128,6 +128,22 @@ Then open **http://localhost:5173** in your browser.
 
 The Vite dev server proxies `/api/*` requests to `http://localhost:8000`, so no CORS issues during development.
 
+### Running the API in Docker
+
+The Gemini key is **not** copied into the image. It is read at **container start** from `backend/.env` (which stays on your machine and remains gitignored).
+
+1. **If Google reported a leaked key:** create a **new** API key in [Google AI Studio](https://aistudio.google.com/apikey). Retire the old key; do not reuse it in git or in public URLs.
+2. `cd` to the repo root and ensure `backend/.env` exists with **only** `GEMINI_API_KEY=<your_new_key>` (copy from `.env.example` as a template if needed).
+3. From the repo root:
+
+   ```bash
+   docker compose up --build
+   ```
+
+4. API: `http://localhost:8000` (`GET /health` to verify). Run the frontend locally with `npm run dev` in `frontend/`; it still proxies `/api` to port 8000.
+
+**Rules that avoid “leaked key” detection:** never commit `backend/.env`, never paste a real key into `.env.example`, and never put the key in query strings or client-side code (this app keeps the key server-side only).
+
 ---
 
 ## Environment Variables
@@ -199,7 +215,9 @@ Returns `{ "status": "ok" }` — useful for confirming the server is running.
 
 ```
 Hackathon/
+├── docker-compose.yml        # API service; injects backend/.env at runtime
 ├── backend/
+│   ├── Dockerfile
 │   ├── main.py               # FastAPI app, CORS, router registration
 │   ├── routers/
 │   │   └── outfits.py        # POST /api/outfits/generate — validation & orchestration
